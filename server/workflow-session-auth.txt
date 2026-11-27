@@ -1,0 +1,13 @@
+Urutannya tiap request:
+
+1. Browser mengirim cookie connect.sid (berisi session ID).
+2. sessionMiddleware membaca session ID itu, lalu mengambil dokumennya dari collection sessions di MongoDB lewat connect-mongo.
+3. Kalau ketemu dan belum kedaluwarsa, datanya dipasang ke req.session, termasuk req.session.user.
+4. Baru setelah itu requireSession jalan. Dia cuma membaca hasil yang sudah ada di req.session.
+
+Jadi req.session?.user bernilai undefined kalau:
+
+1. cookie tidak ada,
+2. session ID tidak ditemukan di MongoDB (misalnya sudah logout / destroy),
+3. session sudah kedaluwarsa,
+4. session ada tapi belum pernah diisi user (belum login).
