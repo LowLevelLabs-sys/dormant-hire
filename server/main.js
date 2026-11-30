@@ -18,6 +18,8 @@ import passport from './config/passport.js'
 import errorHandler from "./middlewares/errorMiddleware.js"
 import AppError from "./utils/errorHandler.js"
 
+import jobApplication from "./routes/jobApplication.js"
+
 const app = express()
 const PORT = process.env.PORT || 3000
 const isProd = process.env.NODE_ENV === "production"
@@ -88,6 +90,8 @@ app.use('/api/v1/auth/', authentication)
 app.use('/api/v1/oauth/', oauth2)
 // TODO: profile and account settings
 app.use('/api/v1/auth/', requireSession, profile)
+
+app.use('/api/v1/jobs/', requireSession, jobApplication)
 
 // Handlers
 app.use((req, res, next) => {

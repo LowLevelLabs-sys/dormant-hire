@@ -1,7 +1,7 @@
 import AppError from "../utils/errorHandler.js";
 
-const validate = (schema) => (req, res, next) => {
-    const { error, value } = schema.validate(req.body, {
+const validate = (schema, source = "body") => (req, res, next) => {
+    const { error, value } = schema.validate(req[source] ?? {}, {
         abortEarly: false,
         stripUnknown: true
     })
@@ -11,7 +11,9 @@ const validate = (schema) => (req, res, next) => {
         return next(new AppError(400, message))
     }
 
-    req.body = value
+    if (source === "query") req.validatedQuery = value
+    else req[source] = value
+
     next()
 }
 

@@ -2,7 +2,7 @@ import { Schema, model } from "mongoose"
 import bcrypt from "bcrypt"
 
 const userSchema = new Schema({
-        // Opsional: hanya ada kalau user login via Google
+        // optional: only exists if the user login with Google
         googleId: {
             type: String,
             unique: true,
@@ -27,7 +27,7 @@ const userSchema = new Schema({
         username: {
             type: String,
             unique: true,
-            sparse: true, // wajib, supaya banyak user tanpa username tidak bentrok di unique index
+            sparse: true, // required so multiple users without a username don't conflict on the unique index
             trim: true,
             lowercase: true,
             minlength: [3, "Username must be at least 3 characters"],
@@ -55,14 +55,14 @@ const userSchema = new Schema({
         },
         isActive: {
             type: Boolean,
-            default: true       // kalau udah dikasih mfa, maka langsung defaultnya: true
+            default: true       // once MFA has been added, the default is: true
         }
     },
     { 
-        timestamps: true, // otomatis menambah createdAt dan updatedAt
+        timestamps: true, // automatically adds createdAt and updatedAt
         toJSON: {
             transform: (_, ret) => {
-                // hapus password
+                // remove the password
                 delete ret.password;
                 delete ret.__v;
                 return ret
@@ -75,8 +75,8 @@ userSchema.pre("save", async function () {
     if (!this.isModified("password")) return
     this.password = await bcrypt.hash(this.password, 10)
 })
-// Hook pre("save") tidak jalan di findOneAndUpdate / updateOne.
-// Ganti password harus lewat user.password = ...; await user.save(), bukan update langsung, kalau tidak password tersimpan polos.
+// The pre("save") hook doesn't run on findOneAndUpdate / updateOne.
+// To change the password, use user.password = ...; await user.save() instead of a direct update, otherwise the password is stored in plain text.
 
 userSchema.methods.comparePassword = function (plainPassword) {
     if (!this.password) return false
@@ -84,17 +84,17 @@ userSchema.methods.comparePassword = function (plainPassword) {
 }
 // Register
 // await User.create({ name: "Budi", email: "budi@mail.com", password: "rahasia123" })
-    // Di database tersimpan: "$2b$10$N9qo8u..." (bukan "rahasia123")
+    // Stored in the database as: "$2b$10$N9qo8u..." (not "rahasia123")
 
 // Login
 // const user = await User.findOne({ email: "budi@mail.com" }).select("+password")
-// const cocok = await user.comparePassword("rahasia123")  // true
-// const salah = await user.comparePassword("passwordsalah") // false
+// const isMatch = await user.comparePassword("rahasia123")  // true
+// const isWrong = await user.comparePassword("passwordsalah") // false
 
-    // Perhatikan .select("+password"): ini perlu karena di schema kita pasang
-    // select: false, jadi password tidak ikut terambil kecuali diminta
-    // .select("password") // hanya select password nya aja
-    // findOne(option).select("+password") // select sama email, name, dll nya
+    // Note .select("+password"): it's needed because the schema has
+    // select: false, so the password isn't retrieved unless requested
+    // .select("password") // selects only the password (_id is still included)
+    // findOne(option).select("+password") // selects the password along with email, name, etc.
 
 const User = model("User", userSchema)
 

@@ -41,12 +41,14 @@ const Authentication = () => {
 
         try {
             if (authType === "login") {
+                // application/json → express.json()
                 await login(result.data) // { email, password }
                 setEmail("")
                 setPassword("")
                 // navigate right away
                 navigate("/dashboard/me")
             } else {
+                // application/json → express.json()
                 const response = await api.post("/auth/register", result.data)
                 console.log(response.data)
                 // set success to true on register

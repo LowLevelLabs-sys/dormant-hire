@@ -1,23 +1,34 @@
 import { useEffect, useState } from "react"
 import api from "../lib/axios"
 import { AuthContext } from "../hooks/useAuth"
+import { SESSION_KEY } from "../constants/auth.js"
 
 const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null)
-    const [loading, setLoading] = useState(true)
+    // loading only true if the session needed to check
+    const [loading, setLoading] = useState(
+        () => localStorage.getItem(SESSION_KEY) === "true"
+    )
 
     // check auth and get the user's data (using cookies)
     useEffect(() => {
+        // no session marker, skip the request
+        if (localStorage.getItem(SESSION_KEY) !== "true") return
+
         const checkAuth = async () => {
             try {
                 const { data } = await api.get("/auth/me", {
                     withCredentials: true,
                 })
 
-                // data = { ...userFields, hasPassword, message }
                 setUser(data)
-            } catch {
-                setUser(null) // not logged in / session expired
+            } catch (error) {
+                // remove the marker only if the session is invalid,
+                // not on network or server errors
+                if (error.response?.status === 401) {
+                    localStorage.removeItem(SESSION_KEY)
+                }
+                setUser(null)
             } finally {
                 setLoading(false)
             }
@@ -28,6 +39,7 @@ const AuthProvider = ({ children }) => {
 
     const login = async (credentials) => {
         const { data } = await api.post("/auth/login", credentials)
+        localStorage.setItem(SESSION_KEY, "true")
         setUser(data.user) // adjust to match the response shape
         return data
     }
@@ -39,6 +51,7 @@ const AuthProvider = ({ children }) => {
             // still log out on the client even if the server rejects the request
             console.error(error.response?.data?.message || "Logout failed")
         } finally {
+            localStorage.removeItem(SESSION_KEY)
             setUser(null)
         }
     }
@@ -52,7 +65,6 @@ const AuthProvider = ({ children }) => {
         logout,
     }
 
-    // provide the data to all children: App, etc.
     return (
         <AuthContext.Provider value={context}>
             {children}

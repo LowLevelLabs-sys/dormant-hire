@@ -8,7 +8,7 @@ function App() {
 
     const handleLogout = async () => {
         await logout()
-        navigate("/login", { replace: true })
+        navigate("/authenticate", { replace: true })
     }
 
     return (
@@ -25,8 +25,8 @@ function App() {
                         </>
                     ) : (
                         <>
-                            {" "}| <Link to="/register">Register</Link>
-                            {" "}| <Link to="/login">Login</Link>
+                            {" "}| <Link to="/authenticate">Register</Link>
+                            {" "}| <Link to="/authenticate">Login</Link>
                         </>
                     )
                 )}
