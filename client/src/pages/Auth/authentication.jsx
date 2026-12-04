@@ -1,5 +1,6 @@
 import { useState } from "react"
 import api from "../../lib/axios"
+import "./auth.css"
 import { useNavigate } from "react-router"
 import { loginSchema, registerSchema } from "../../validators/authSchemas"
 import useAuths from "../../hooks/useAuth"
@@ -75,77 +76,79 @@ const Authentication = () => {
     const loadingLabel = authType === "login" ? "Logging in..." : "Registering...";
 
     return (
-        <form onSubmit={handleSubmit} noValidate>
-            {errors.form && <p role="alert">{errors.form}</p>}
-            {/* only shown after a successful register, because setSuccess(true) is only called there */}
-            {success && <p role="status">Registrasi berhasil!</p>}
+        <div className="auth-page">
+            <form className="auth-form" onSubmit={handleSubmit} noValidate>
+                {errors.form && <p role="alert">{errors.form}</p>}
+                {/* only shown after a successful register, because setSuccess(true) is only called there */}
+                {success && <p role="status">Registrasi berhasil!</p>}
 
-            { authType == "register" ?
+                { authType == "register" ?
+                    <div>
+                        <label htmlFor="name">Name</label>
+                        <input
+                            id="name"
+                            type="text"
+                            autoComplete="name"
+                            value={name}
+                            onChange={(e) => {setName(e.target.value); clearError("name");}}
+                            disabled={isSubmitting}
+                        />
+                        {/* logical AND (&&):
+                            - if the left side is falsy, the expression returns the left side
+                            - if the left side is truthy, it returns the right side
+
+                            React renders nothing for undefined, null, false, and "",
+                            but it does render 0 and NaN */}
+                        {errors.name && <p role="alert">{errors.name}</p>}
+                    </div>
+                    : null
+                }
+
                 <div>
-                    <label htmlFor="name">Name</label>
+                    <label htmlFor="email">Email</label>
                     <input
-                        id="name"
-                        type="text"
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => {setName(e.target.value); clearError("name");}}
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => {setEmail(e.target.value); clearError("email");}}
                         disabled={isSubmitting}
                     />
-                    {/* logical AND (&&):
-                        - if the left side is falsy, the expression returns the left side
-                        - if the left side is truthy, it returns the right side
-
-                        React renders nothing for undefined, null, false, and "",
-                        but it does render 0 and NaN */}
-                    {errors.name && <p role="alert">{errors.name}</p>}
+                    {errors.email && <p role="alert">{errors.email}</p>}
                 </div>
-                : null
-            }
 
-            <div>
-                <label htmlFor="email">Email</label>
-                <input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => {setEmail(e.target.value); clearError("email");}}
-                    disabled={isSubmitting}
-                />
-                {errors.email && <p role="alert">{errors.email}</p>}
-            </div>
+                <div>
+                    <label htmlFor="password">Password</label>
+                    <input
+                        id="password"
+                        type="password"
+                        autoComplete={authType === "login" ? "current-password" : "new-password"}
+                        value={password}
+                        onChange={(e) => {setPassword(e.target.value); clearError("password");}}
+                        disabled={isSubmitting}
+                    />
+                    {errors.password && <p role="alert">{errors.password}</p>}
+                </div>
 
-            <div>
-                <label htmlFor="password">Password</label>
-                <input
-                    id="password"
-                    type="password"
-                    autoComplete={authType === "login" ? "current-password" : "new-password"}
-                    value={password}
-                    onChange={(e) => {setPassword(e.target.value); clearError("password");}}
-                    disabled={isSubmitting}
-                />
-                {errors.password && <p role="alert">{errors.password}</p>}
-            </div>
+                <button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? loadingLabel : authLabel}
+                </button>
 
-            <button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? loadingLabel : authLabel}
-            </button>
-
-            {/* Switch button */}
-            <button
-            type="button"
-            onClick={() => {
-                setAuthType((prev) => (prev == "login" ? "register" : "login"))
-                setErrors({})
-                // hide the success message when switching manually
-                setSuccess(false)
-            }}
-            disabled={isSubmitting}
-            >
-                {authType === "login" ? "Belum punya akun? Register" : "Sudah punya akun? Login"}
-            </button>
-        </form>
+                {/* Switch button */}
+                <button
+                type="button"
+                onClick={() => {
+                    setAuthType((prev) => (prev == "login" ? "register" : "login"))
+                    setErrors({})
+                    // hide the success message when switching manually
+                    setSuccess(false)
+                }}
+                disabled={isSubmitting}
+                >
+                    {authType === "login" ? "Belum punya akun? Register" : "Sudah punya akun? Login"}
+                </button>
+            </form>
+        </div>
     )
 }
 

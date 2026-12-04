@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import useAuths from '../hooks/useAuth'
 import { useNavigate } from 'react-router'
+import './dashboard.css'
 import api from '../lib/axios'
 import CreateApplicationForm from '../components/createApplicationForm'
 import EditApplicationForm from '../components/editApplicationForm'
+import Chat from '../components/chat'
 
 const STATUSES = [
     "wishlist", "applied", "screening", "assessment", "interview",
@@ -37,6 +39,7 @@ const Dashboard = () => {
     const [editingApplication, setEditingApplication] = useState(null)
     const [deletingId, setDeletingId] = useState(null)
     const [deleteError, setDeleteError] = useState(null)
+    const [showCreate, setShowCreate] = useState(false)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -77,6 +80,24 @@ const Dashboard = () => {
         }
     }, [page, search, status, jobType, refreshKey])
 
+    useEffect(() => {
+        if (!showCreate && !editingApplication) return
+
+        const handleKeyDown = (e) => {
+            if (e.key !== "Escape") return
+            setShowCreate(false)
+            setEditingApplication(null)
+        }
+
+        window.addEventListener("keydown", handleKeyDown)
+        document.body.style.overflow = "hidden"
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown)
+            document.body.style.overflow = ""
+        }
+    }, [showCreate, editingApplication])
+
     const handleDelete = async (application) => {
         const confirmed = window.confirm(
             `Delete application for ${application.position} at ${application.company}?`
@@ -114,45 +135,68 @@ const Dashboard = () => {
 
     return (
         <>
-            <nav>
+            <nav className="dashboard-nav">
                 <h1>Dashboard</h1>
-                <p>Hello, {user?.name}</p>
+                <p>Hello, {user?.username || user?.name}</p>
                 <button onClick={handleLogout}>Logout</button>
             </nav>
 
-            <div>
+            <div className="dashboard-main">
 
-                <div className="create-form">
-                    {/* better to move this into a separate component */}
-                    <CreateApplicationForm
-                        onCreated={() => {
-                            // set to page 1 again (in case you are in another page, like page 3)
-                            setPage(1)
-                            // to trigger the dependency array (in useEffect): ([page, search, status, jobType, refreshKey])
-                            // the value inside the refreshKey doesn't matter
-                            setRefreshKey((prev) => prev + 1)
-                        }}
-                    />
-                </div>
+                {/* Create Form (modal) */}
+                {showCreate && (
+                    <div className="modal-backdrop">
+                        <div className="modal-panel create-form" role="dialog" aria-modal="true" aria-label="Add application">
+                            <button
+                                type="button"
+                                className="modal-close"
+                                aria-label="Close"
+                                onClick={() => setShowCreate(false)}
+                            >
+                                ×
+                            </button>
+                            <CreateApplicationForm
+                                onCreated={() => {
+                                    setShowCreate(false)
+                                    // set to page 1 again (in case you are in another page, like page 3)
+                                    setPage(1)
+                                    setRefreshKey((prev) => prev + 1)
+                                }}
+                            />
+                        </div>
+                    </div>
+                )}
 
-                <div className="edit-form">
-                    {editingApplication && (
-                        <EditApplicationForm
-                            key={editingApplication._id}
-                            application={editingApplication}
-                            onCancel={() => setEditingApplication(null)}
-                            onUpdated={(updatedId) => {
-                                // only close if the same item is still open
-                                setEditingApplication((prev) =>
-                                    prev?._id === updatedId ? null : prev
-                                )
-                                setPage(1)
-                                setRefreshKey((prev) => prev + 1)
-                            }}
-                        />
-                    )}
-                </div>
+                {/* Edit Form (modal) */}
+                {editingApplication && (
+                    <div className="modal-backdrop">
+                        <div className="modal-panel edit-form" role="dialog" aria-modal="true" aria-label="Edit application">
+                            <button
+                                type="button"
+                                className="modal-close"
+                                aria-label="Close"
+                                onClick={() => setEditingApplication(null)}
+                            >
+                                ×
+                            </button>
+                            <EditApplicationForm
+                                key={editingApplication._id}
+                                application={editingApplication}
+                                onCancel={() => setEditingApplication(null)}
+                                onUpdated={(updatedId) => {
+                                    // only close if the same item is still open
+                                    setEditingApplication((prev) =>
+                                        prev?._id === updatedId ? null : prev
+                                    )
+                                    setPage(1)
+                                    setRefreshKey((prev) => prev + 1)
+                                }}
+                            />
+                        </div>
+                    </div>
+                )}
 
+                {/* Filters */}
                 <div className="filter">
                     <input
                         type="search"
@@ -195,6 +239,10 @@ const Dashboard = () => {
                             </option>
                         ))}
                     </select>
+
+                    <button type="button" className="add-button" onClick={() => setShowCreate(true)}>
+                        Add Application
+                    </button>
                 </div>
 
                 {deleteError && <p role="alert">{deleteError}</p>}
@@ -235,20 +283,25 @@ const Dashboard = () => {
                 )}
 
                 {/* previous and next */}
-                <button
-                    disabled={loading || deletingId !== null || page <= 1}
-                    onClick={() => setPage((prev) => prev - 1)}
-                >
-                    Previous
-                </button>
-                <span> Page {page} </span>
-                <button
-                    disabled={loading || deletingId !== null || Boolean(error) || page >= totalPages}
-                    onClick={() => setPage((prev) => prev + 1)}
-                >
-                    Next
-                </button>
+                <div className="pagination">
+                    <button
+                        disabled={loading || deletingId !== null || page <= 1}
+                        onClick={() => setPage((prev) => prev - 1)}
+                    >
+                        Previous
+                    </button>
+                    <span> Page {page} </span>
+                    <button
+                        disabled={loading || deletingId !== null || Boolean(error) || page >= totalPages}
+                        onClick={() => setPage((prev) => prev + 1)}
+                    >
+                        Next
+                    </button>
+                </div>
             </div>
+
+            {/* Chatbot */}
+            <Chat />
         </>
     )
 }

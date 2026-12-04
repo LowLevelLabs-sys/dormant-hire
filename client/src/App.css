@@ -1,0 +1,27 @@
+@reference "./index.css";
+
+.app-nav {
+    @apply flex items-center gap-5 border-b border-border bg-surface px-6 py-3 text-sm;
+}
+
+.app-nav a {
+    @apply text-muted transition hover:text-foreground;
+}
+
+/* NavLink adds the "active" class to the page you are on */
+.app-nav a.active {
+    @apply font-medium text-foreground;
+}
+
+/* Login / Register / Dashboard / Logout sit on the right */
+.app-nav-actions {
+    @apply ml-auto flex items-center gap-3;
+}
+
+.app-nav button {
+    @apply rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium transition hover:bg-background;
+}
+
+.app-nav a.nav-cta {
+    @apply rounded-lg bg-primary px-3 py-1.5 font-medium text-white hover:bg-primary-hover hover:text-white;
+}

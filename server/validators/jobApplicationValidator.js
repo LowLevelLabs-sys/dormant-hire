@@ -8,7 +8,7 @@ const requiredText = (label, max) => Joi.string().trim().max(max).messages({
     "any.required": `${label} is required`,
 })
 
-// boleh null untuk mengosongkan field
+// null is allowed to clear the field
 const optionalText = (label, max) => Joi.string().trim().max(max).allow(null).messages({
     "string.base": `${label} must be a string`,
     "string.empty": `${label} cannot be empty, use null to clear it`,

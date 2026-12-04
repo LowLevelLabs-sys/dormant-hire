@@ -1,0 +1,316 @@
+/* needed in Tailwind v4: separate CSS files must reference the main one to use @apply and your theme colors */
+@reference "../index.css";
+
+/* ---------- navbar ---------- */
+.dashboard-nav {
+    @apply flex items-center gap-4 border-b border-border bg-surface px-6 py-3;
+}
+
+.dashboard-nav h1 {
+    @apply mr-auto text-lg font-semibold;
+}
+
+.dashboard-nav p {
+    @apply text-sm text-muted;
+}
+
+.dashboard-nav button {
+    @apply rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium transition hover:bg-background;
+}
+
+/* ---------- main layout ---------- */
+.dashboard-main {
+    @apply mx-auto flex max-w-4xl flex-col gap-6 p-6;
+}
+
+.dashboard-main > p {
+    @apply py-8 text-center text-sm text-muted;
+}
+
+.dashboard-main [role="alert"] {
+    @apply rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger;
+}
+
+/* ---------- create and edit cards ---------- */
+.create-form,
+.edit-form {
+    @apply rounded-xl border border-border bg-surface p-4;
+}
+
+/* ---------- form controls (also applies inside the create and edit forms) ---------- */
+.dashboard-main :is(input, select, textarea) {
+    @apply rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20;
+}
+
+.dashboard-main button {
+    @apply rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover disabled:opacity-50;
+}
+
+/* ---------- filter ---------- */
+.filter {
+    @apply flex flex-wrap gap-3;
+}
+
+.filter input[type="search"] {
+    @apply min-w-60 flex-1;
+}
+
+/* ---------- application list ---------- */
+.dashboard-main > ul {
+    @apply divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface;
+}
+
+.dashboard-main > ul > li {
+    @apply flex flex-wrap items-center gap-2 px-4 py-3 text-sm;
+}
+
+/* Edit and Delete: smaller, outlined buttons */
+.dashboard-main > ul > li button {
+    @apply border border-border bg-transparent px-3 py-1 text-xs text-foreground hover:bg-background;
+}
+
+/* push the buttons to the right edge */
+.dashboard-main > ul > li button:first-of-type {
+    @apply ml-auto;
+}
+
+.dashboard-main > ul > li button:last-of-type {
+    @apply text-danger hover:bg-danger/10;
+}
+
+/* ---------- pagination ---------- */
+.pagination {
+    @apply flex items-center justify-center gap-4 text-sm text-muted;
+}
+
+/* ---------- chat widget ---------- */
+.chat-widget {
+    @apply fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3;
+}
+
+.chat-widget .chat-panel {
+    @apply flex max-h-96 w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:w-80;
+}
+
+/* the conversation view has a fixed height so the messages area can scroll */
+.chat-widget .chat-panel--conversation {
+    @apply h-96;
+}
+
+/* header */
+.chat-widget .chat-header {
+    @apply flex items-center gap-2 border-b border-slate-200 px-4 py-3;
+}
+
+.chat-widget .chat-header--conversation {
+    @apply px-3;
+}
+
+.chat-widget .chat-header h3 {
+    @apply mr-auto truncate text-sm font-semibold text-slate-900;
+}
+
+/* buttons: each one sets its own look, so nothing leaks in from .dashboard-main button */
+.chat-widget .chat-toggle {
+    @apply flex h-12 w-12 items-center justify-center rounded-full bg-slate-900 p-0 text-white shadow-lg hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2;
+}
+
+.chat-widget .chat-toggle svg {
+    @apply h-5 w-5;
+}
+
+.chat-widget .chat-new {
+    @apply rounded-md bg-slate-900 px-3 py-1 text-xs font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.chat-widget .chat-back {
+    @apply rounded-md bg-transparent p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-600;
+}
+
+.chat-widget .chat-back svg {
+    @apply h-4 w-4;
+}
+
+/* status text: loading, empty, error */
+.chat-widget .chat-status {
+    @apply px-4 py-6 text-sm text-slate-500;
+}
+
+.chat-widget .chat-status--error {
+    @apply rounded-none bg-transparent text-red-600;
+}
+
+.chat-widget .chat-create-error {
+    @apply rounded-none border-b border-slate-100 bg-transparent px-4 py-2 text-xs text-red-600;
+}
+
+/* chat list */
+.chat-widget .chat-body {
+    @apply overflow-y-auto;
+}
+
+.chat-widget .chat-list {
+    @apply divide-y divide-slate-100;
+}
+
+.chat-widget .chat-item {
+    @apply block min-w-0 flex-1 rounded-none bg-transparent px-4 py-3 text-left font-normal text-slate-900 hover:bg-transparent hover:text-slate-900;
+}
+
+/* one row in the chat list: the chat on the left, the delete button on the right */
+.chat-widget .chat-list-item {
+    @apply flex items-center pr-2 hover:bg-slate-50;
+}
+
+/* trash icon button (list rows and the conversation header) */
+.chat-widget .chat-delete {
+    @apply shrink-0 rounded-md bg-transparent p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-400;
+}
+
+.chat-widget .chat-delete svg {
+    @apply h-4 w-4;
+}
+
+.chat-widget .chat-item-title {
+    @apply block truncate text-sm font-medium text-slate-900;
+}
+
+.chat-widget .chat-item-date {
+    @apply block text-xs text-slate-500;
+}
+
+/* messages */
+.chat-widget .chat-messages {
+    @apply flex-1 space-y-3 overflow-y-auto p-4;
+}
+
+/* the messages area already has its own padding */
+.chat-widget .chat-messages .chat-status {
+    @apply p-0;
+}
+
+.chat-widget .chat-row {
+    @apply flex justify-start;
+}
+
+.chat-widget .chat-row--user {
+    @apply justify-end;
+}
+
+.chat-widget .chat-bubble {
+    @apply max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm;
+}
+
+.chat-widget .chat-bubble--user {
+    @apply bg-slate-900 text-white;
+}
+
+.chat-widget .chat-bubble--model {
+    @apply bg-slate-100 text-slate-900;
+}
+
+/* ---------- chat message input ---------- */
+.chat-widget .chat-form {
+    @apply flex items-center gap-2 border-t border-slate-200 bg-white p-3;
+}
+
+.chat-widget .chat-form input {
+    @apply min-w-0 flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.chat-widget .chat-form button {
+    @apply shrink-0 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+/* error from sending a message, shown right above the input */
+.chat-widget .chat-send-error {
+    @apply rounded-none border-t border-slate-100 bg-transparent px-4 py-2 text-xs text-red-600;
+}
+
+/* ---------- add and edit application forms ---------- */
+.create-form form,
+.edit-form form {
+    @apply flex flex-col gap-4;
+}
+
+.create-form h2,
+.edit-form h2 {
+    @apply text-base font-semibold;
+}
+
+/* the fieldset is only a wrapper (it disables everything while saving), so strip its default look.
+   flex-wrap makes the fields two columns on wider screens, and the buttons sit side by side at the end */
+.create-form fieldset,
+.edit-form fieldset {
+    @apply m-0 flex min-w-0 flex-wrap gap-4 border-0 p-0;
+}
+
+.create-form fieldset:disabled,
+.edit-form fieldset:disabled {
+    @apply opacity-70;
+}
+
+/* one field = label + input + error */
+.create-form fieldset > div,
+.edit-form fieldset > div {
+    @apply flex basis-full flex-col gap-1.5 sm:basis-[calc(50%_-_0.5rem)];
+}
+
+/* the notes field takes the full row */
+.create-form fieldset > div:has(textarea),
+.edit-form fieldset > div:has(textarea) {
+    @apply sm:basis-full;
+}
+
+.create-form label,
+.edit-form label {
+    @apply text-sm font-medium;
+}
+
+.create-form :is(input, select, textarea),
+.edit-form :is(input, select, textarea) {
+    @apply w-full placeholder:text-muted;
+}
+
+.create-form textarea,
+.edit-form textarea {
+    @apply min-h-24 resize-y;
+}
+
+/* error under a field: small red text instead of the boxed alert from .dashboard-main */
+.create-form fieldset > div > [role="alert"],
+.edit-form fieldset > div > [role="alert"] {
+    @apply rounded-none bg-transparent p-0 text-xs text-danger;
+}
+
+/* buttons */
+.create-form fieldset > button,
+.edit-form fieldset > button {
+    @apply mt-1;
+}
+
+/* Cancel: outlined, so Save stays the main action */
+.edit-form button[type="button"] {
+    @apply border border-border bg-surface text-foreground hover:bg-background;
+}
+
+/* ---------- modal ---------- */
+.modal-backdrop {
+    @apply fixed inset-0 z-[60] flex items-center justify-center bg-foreground/40 p-4;
+}
+
+/* .create-form / .edit-form still provide the card look (border, background, padding) */
+.modal-panel {
+    @apply max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto shadow-xl;
+}
+
+/* stays visible while the long form scrolls; the negative margin lets the form title share its row.
+   written as .dashboard-main .modal-close so it wins over ".dashboard-main button" */
+.dashboard-main .modal-close {
+    @apply sticky top-0 z-10 -mb-8 ml-auto flex h-8 w-8 items-center justify-center bg-transparent p-0 text-xl leading-none text-muted hover:bg-background hover:text-foreground;
+}
+
+/* Add Application button sits at the right end of the filter row */
+.filter .add-button {
+    @apply ml-auto;
+}

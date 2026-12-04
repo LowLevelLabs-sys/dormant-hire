@@ -1,4 +1,4 @@
-import { Link, Outlet, useNavigate } from "react-router"
+import { Link, NavLink, Outlet, useNavigate } from "react-router"
 import "./App.css"
 import useAuths from "./hooks/useAuth"
 
@@ -13,22 +13,24 @@ function App() {
 
     return (
         <>
-            <nav>
-                <Link to="/">Home</Link> |{" "}
-                <Link to="/about">About</Link>
+            <nav className="app-nav">
+                <NavLink to="/" end>Home</NavLink>
+                <NavLink to="/about">About</NavLink>
 
                 {!loading && (
-                    isAuthenticated ? (
-                        <>
-                            {" "}| <Link to="/dashboard/me">Dashboard</Link>
-                            {" "}| <button onClick={handleLogout}>Logout</button>
-                        </>
-                    ) : (
-                        <>
-                            {" "}| <Link to="/authenticate">Register</Link>
-                            {" "}| <Link to="/authenticate">Login</Link>
-                        </>
-                    )
+                    <div className="app-nav-actions">
+                        {isAuthenticated ? (
+                            <>
+                                <NavLink to="/dashboard/me">Dashboard</NavLink>
+                                <button onClick={handleLogout}>Logout</button>
+                            </>
+                        ) : (
+                            <>
+                                <Link to="/authenticate">Login</Link>
+                                <Link to="/authenticate" className="nav-cta">Register</Link>
+                            </>
+                        )}
+                    </div>
                 )}
             </nav>
 

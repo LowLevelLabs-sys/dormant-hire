@@ -19,6 +19,8 @@
     }
 
     html {
+        /* font-size: ; */
+        font-size: 22px;
         scroll-behavior: smooth;
     }
 

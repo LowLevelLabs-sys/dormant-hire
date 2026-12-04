@@ -9,7 +9,7 @@ const routes = Router()
 
 routes.get("/me", profile)
 
-// updateProfileSchema harus ditambahin lagi
+// updateProfileSchema needs to be added again
 routes.put('update-profile', validate(updateProfileSchema), async (req, res) => {
     // only username, name, birthday, avatar
 })

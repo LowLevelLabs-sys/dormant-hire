@@ -27,7 +27,7 @@ const userSchema = new Schema({
         username: {
             type: String,
             unique: true,
-            sparse: true, // required so multiple users without a username don't conflict on the unique index
+            sparse: true,
             trim: true,
             lowercase: true,
             minlength: [3, "Username must be at least 3 characters"],
@@ -75,26 +75,11 @@ userSchema.pre("save", async function () {
     if (!this.isModified("password")) return
     this.password = await bcrypt.hash(this.password, 10)
 })
-// The pre("save") hook doesn't run on findOneAndUpdate / updateOne.
-// To change the password, use user.password = ...; await user.save() instead of a direct update, otherwise the password is stored in plain text.
 
 userSchema.methods.comparePassword = function (plainPassword) {
     if (!this.password) return false
     return bcrypt.compare(plainPassword, this.password)
 }
-// Register
-// await User.create({ name: "Budi", email: "budi@mail.com", password: "rahasia123" })
-    // Stored in the database as: "$2b$10$N9qo8u..." (not "rahasia123")
-
-// Login
-// const user = await User.findOne({ email: "budi@mail.com" }).select("+password")
-// const isMatch = await user.comparePassword("rahasia123")  // true
-// const isWrong = await user.comparePassword("passwordsalah") // false
-
-    // Note .select("+password"): it's needed because the schema has
-    // select: false, so the password isn't retrieved unless requested
-    // .select("password") // selects only the password (_id is still included)
-    // findOne(option).select("+password") // selects the password along with email, name, etc.
 
 const User = model("User", userSchema)
 

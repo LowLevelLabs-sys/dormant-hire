@@ -19,6 +19,7 @@ import errorHandler from "./middlewares/errorMiddleware.js"
 import AppError from "./utils/errorHandler.js"
 
 import jobApplication from "./routes/jobApplication.js"
+import geminiChat from "./routes/geminiChat.js"
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -46,7 +47,7 @@ const loginLimiter = rateLimit({
 app.use(helmet())
 app.use(cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
-    methods: ['GET', 'POST', 'PATCH'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,                      // allow cookies/auth headers
     maxAge: 600                             // cache preflight for 10 minutes
@@ -92,6 +93,7 @@ app.use('/api/v1/oauth/', oauth2)
 app.use('/api/v1/auth/', requireSession, profile)
 
 app.use('/api/v1/jobs/', requireSession, jobApplication)
+app.use('/api/v1/chats', requireSession, geminiChat)
 
 // Handlers
 app.use((req, res, next) => {

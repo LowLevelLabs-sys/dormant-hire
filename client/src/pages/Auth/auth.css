@@ -1,0 +1,48 @@
+@reference "../../index.css";
+
+/* centers the card on the page */
+.auth-page {
+    @apply flex min-h-dvh items-center justify-center p-6;
+}
+
+.auth-form {
+    @apply flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-surface p-6;
+}
+
+/* label + input + field error */
+.auth-form > div {
+    @apply flex flex-col gap-1.5;
+}
+
+.auth-form label {
+    @apply text-sm font-medium;
+}
+
+.auth-form input {
+    @apply rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60;
+}
+
+/* error under a field */
+.auth-form > div > [role="alert"] {
+    @apply text-xs text-danger;
+}
+
+/* error for the whole form (wrong password, server error, etc.) */
+.auth-form > [role="alert"] {
+    @apply rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger;
+}
+
+/* shown after a successful register */
+.auth-form > [role="status"] {
+    @apply rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700;
+}
+
+/* Login / Register button */
+.auth-form button[type="submit"] {
+    @apply rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover disabled:opacity-50;
+}
+
+/* switch between login and register: looks like a text link */
+.auth-form button[type="button"] {
+    @apply text-center text-sm text-muted transition hover:text-foreground disabled:opacity-50;
+}
