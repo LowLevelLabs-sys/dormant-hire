@@ -145,7 +145,7 @@ const Authentication = () => {
                 }}
                 disabled={isSubmitting}
                 >
-                    {authType === "login" ? "Belum punya akun? Register" : "Sudah punya akun? Login"}
+                    {authType === "login" ? "Don't have an account? Register" : "Already have an account? Log in"}
                 </button>
             </form>
         </div>

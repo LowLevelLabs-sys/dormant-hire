@@ -16,7 +16,7 @@ const APPLY_METHODS = [
 const INITIAL_FORM = {
     position: "", company: "", status: "applied", applyDate: "",
     source: "", location: "", workType: "", jobType: "",
-    salaryMin: "", salaryMax: "", currency: "IDR", lastFollowUp: "",
+    salaryMin: "", salaryMax: "", currency: "USD", lastFollowUp: "",
     email: "", contactHr: "", applyMethod: "", applyMethodOther: "",
     jobLink: "", notes: ""
 }
